@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MUD1 Solo · The Land</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eae7db;color:#242b25;font:20px/1.48 Georgia,serif}main{margin:auto;max-width:810px;background:#fffcf1;min-height:100vh;padding:clamp(18px,4vw,42px)}header,footer{border-block:3px double;padding:10px 0;font:bold 15px/1.5 Arial,sans-serif;letter-spacing:.05em}header{display:flex;justify-content:space-between;gap:12px}h1{font-size:clamp(34px,7vw,56px);line-height:1.03;margin:.5em 0 .25em}h2{font-size:22px;margin:18px 0 6px}p{margin:.55em 0}.actions{display:flex;gap:8px;flex-wrap:wrap}button,summary{font:inherit;cursor:pointer}button{border:2px solid #343d35;color:inherit;background:transparent;border-radius:4px;padding:9px 13px;min-height:48px}.primary{background:#2a362d;color:white}#message:not(:empty){border-left:4px solid;padding-left:12px}footer{margin-top:24px}details{margin:14px 0}small{font:15px/1.4 Arial,sans-serif}pre{white-space:pre-wrap;font:inherit}a{color:inherit}
+</style><main><header><span>MUD1 · SOLO</span><span id="score"></span></header>
+<h1 id="title"></h1><p id="desc"></p><p id="message" role="status"></p><div id="objects" class="actions"></div><h2>Exits</h2><div id="exits" class="actions"></div>
+<footer id="pack"></footer><details><summary>Quest journal &amp; hints</summary><p>Recover the libram, key and buckle. Carry them into the swamp and drop them there to earn their points.</p><p id="journal"></p><button id="hint">Reveal a clue</button><p id="clue"></p></details><details><summary>About this edition</summary><p>A 23-room solo expedition through the Land in Essex MUD1. Original room writing, selected travel routes, treasure locations and item values come from MUD.TXT and TXTOBJ.GET. Available exits are shown above. The three-item objective, solo interactions and ending were added for this edition.</p><a href="https://github.com/PDP-10/MUD1">Original source and non-profit terms</a><pre id="notice"></pre></details><small id="offline">Offline reopening depends on browser support.</small><p id="warning" role="alert"></p></main>
+<script>
+'use strict';
+const rooms = {"ostart":{"title":"Road opposite cottage","desc":"You are standing on a badly paved road with a cemetery to the north and the home of a grave-digger to the south. An inscription on the cemetery gates reads, \"RESTING PLACE OF LOST SOULS\".","exits":[{"to":"road2","dir":"e"},{"to":"path","dir":"s"},{"to":"garden","dir":"sw"},{"to":"patch","dir":"se"},{"to":"track2","dir":"w"}]},"road2":{"title":"Narrow road","desc":"You are on a narrow east-west road with forest to the north and gorse scrub to the south.","exits":[{"to":"ostart","dir":"w"},{"to":"start","dir":"e"},{"to":"gorse","dir":"s"},{"to":"mfrst","dir":"se"},{"to":"patch","dir":"sw"}]},"path":{"title":"Path","desc":"You are standing on a path which leads off a road to the north, to a cottage south of you. To the west and east are separate gardens.","exits":[{"to":"hall","dir":"s"},{"to":"ostart","dir":"n"},{"to":"garden","dir":"w"},{"to":"patch","dir":"e"}]},"hall":{"title":"Hall","desc":"You are standing in an oddly shaped hall. To the south is a doorway, the east is an archway, and some dark forbidding stairs lead upwards to the southeast. Immediately to the west is a fitted wardrobe, and some eerie, granite steps to the southwest lead downwards to the cellar.","exits":[{"to":"path","dir":"n"},{"to":"lounge","dir":"e"}]},"lounge":{"title":"Lounge","desc":"This is the lounge. Around you are some pieces of elegant troll-hide furniture, although all the portable ones have long been stolen so there's no point in getting any... Ahead of you to the south is the dining area, and to the west is the hall. An archway to the east leads to the study.","exits":[{"to":"hall","dir":"out"},{"to":"dining","dir":"s"},{"to":"study","dir":"e"}]},"study":{"title":"Study","desc":"This is the old study used by the gravedigger who once owned this cottage, where he read up his craft. It is decorated in sombre colours, and the windows are small and dirty. On the south wall is a large bookcase reaching up to the ceiling, made of an enchanted oak.","exits":[{"to":"lounge","dir":"w"},{"to":"ssteps","dir":"s"}]},"ssteps":{"title":"Secret steps","desc":"These are some secret steps leading downwards through a false wall to the underworld. At the bottom, to the south, is darkness; at the top, to the north, stands a large bookcase, acting as a doorway between here and a study.","exits":[{"to":"study","dir":"n"},{"to":"zroom","dir":"in"}]},"zroom":{"title":"Zombie room","desc":"This is a small room at the bottom of a short flight of steps leading up to the north. The walls are damp, and covered in fungal stains. To the south is a narrow passage leading downwards.","exits":[{"to":"ssteps","dir":"u"}]},"dining":{"title":"Dining area","desc":"You are standing in the dining area of a long narrow room. To the north is the lounge, to the west is a serving hatch which, you surmise, leads to the kitchen (although it's too small to climb through). To the south are some french windows which open out over a pasture.","exits":[{"to":"lounge","dir":"n"},{"to":"epstre","dir":"s"}]},"epstre":{"title":"East pasture","desc":"Around you is a delightful pasture. To the south is a fast flowing stream. Further north and east you can see a woodman's hut and to the north is gorse scrub. Northwestwards you can see a strange, forbidding cottage, which you can enter via its french windows.","exits":[{"to":"wpstre","dir":"w"},{"to":"dining","dir":"nw"},{"to":"mfrst","dir":"ne"},{"to":"rapids","dir":"s"}]},"rapids":{"title":"Rapids","desc":"You are on the bank of some dangerous rapids. Beyond them to the east the river goes underground; to the west it continues out of sight, and you can hear a thundering as of falling water from that direction. To the south can be seen (and smelled!) a fuming swamp, and southeast is a small pond.","exits":[{"to":"epstre","dir":"nw"},{"to":"swamp1","dir":"s"}]},"swamp1":{"title":"Treacherous swamp","desc":"Dark water laps at your boots. Anything you drop here will sink out of reach.","exits":[{"to":"rapids","dir":"n"},{"to":"sfrst2","dir":"w"}]},"sfrst2":{"title":"Dense forest","desc":"You are wandering around in some dense forest, to the south of a pleasant pasture, and to the west of a fuming swamp. To the southwest the forest opens up onto a magical glade.","exits":[{"to":"rapids","dir":"ne"},{"to":"swamp1","dir":"e"},{"to":"glade","dir":"sw"}]},"glade":{"title":"Magical glade","desc":"You are in a magical glade, surrounded by forest. East and west it looks inpenetrable, but in the northerly directions the trees are less dense. In the southerly directions, the trees are of soft pine, and through them to the southwest can be glimpsed a sundial.","exits":[{"to":"sfrst2","dir":"n"},{"to":"sett","dir":"se"}]},"sett":{"title":"Entrance to badger's sett","desc":"You are in part of a large pine forest. Northwest, the forest opens up onto a magical glade, and in all other directions the forest continues, although in some the trees are too thick to permit passage. In front of you, in the ground, a hole leads downwards into a badger's sett.","exits":[{"to":"glade","dir":"nw"},{"to":"insett","dir":"d"}]},"insett":{"title":"Inside badger's sett","desc":"You are inside a small sett belonging to a badger. It looks as though the badger is hidden in a smaller hole above the entrance, but there is no conceivable way you can reach him. The room looks the ideal place to store objects, since the badger acts as guard. The only way out is up.","exits":[{"to":"sett","dir":"u"}]},"patch":{"title":"Vegetable garden","desc":"You are standing in the middle of what was obviously a vegetable garden. However it has not been tended for years and most of the vegetables have run wild.","exits":[{"to":"path","dir":"w"},{"to":"ostart","dir":"n"},{"to":"road2","dir":"ne"},{"to":"epstre","dir":"s"},{"to":"gorse","dir":"e"}]},"wpstre":{"title":"West pasture","desc":"You are in comparatively pleasant pasture. To the south is a river, to the north a track. Eastwards the pasture is seen to continue, while to the northeast is the flower garden of a strange cottage. To the south flows a river.","exits":[{"to":"track2","dir":"n"},{"to":"garden","dir":"ne"},{"to":"epstre","dir":"e"}]},"garden":{"title":"Flower garden","desc":"You are in a well-kept garden. There is an unexpectedly sweet smell here and you notice lots of flowers. To the east across a path there is more garden.","exits":[{"to":"track2","dir":"nw"},{"to":"ostart","dir":"n"},{"to":"wpstre","dir":"s"},{"to":"path","dir":"e"}]},"track2":{"title":"Beaten track","desc":"You're on a rough east - west track with a dense forest to the north and pasture to the south.","exits":[{"to":"wpstre","dir":"s"},{"to":"garden","dir":"se"},{"to":"ostart","dir":"e"}]},"gorse":{"title":"Gorse","desc":"You are in a tangled mass of prickly gorse.","exits":[{"to":"patch","dir":"w"},{"to":"epstre","dir":"sw"},{"to":"mfrst","dir":"e"},{"to":"road2","dir":"ne"}]},"mfrst":{"title":"Forest near mountains","desc":"You are in dense forest at the base of some snow-capped mountains, wreathed in clouds. The foothills are so beautiful that you yearn to be able to climb them and lie eternally in dew drenched grass, with an air of inner peace and total tranquility. You realise, however, that this is silly!","exits":[{"to":"start","dir":"n"},{"to":"road2","dir":"nw"},{"to":"gorse","dir":"w"},{"to":"rapids","dir":"s"}]},"start":{"title":"Narrow road between lands","desc":"You are stood on a narrow road between The Land and whence you came. To the north and south are the small foothills of a pair of majestic mountains, with a large wall running round. To the west the road continues, where in the distance you can see a thatched cottage opposite an ancient cemetery. The way out is to the east, where a shroud of mist covers the secret pass by which you entered The Land.","exits":[{"to":"mfrst","dir":"sw"},{"to":"road2","dir":"w"}]}};
+const notice = ";Copyright (C) 1980 by\n;Roy Trubshaw & Richard Bartle,\n;Essex University, Colchester. CO4 3SQ.\n;\n;\tThis software is furnished on the understanding that\n;it may be used and or copied only with the inclusion of this\n;notice. No title or ownership of this software is hereby\n;transferred. The information in this software is subject to\n;change without notice. No responsibility is assumed for the\n;use or reliability of this software.\n;\n;Released by Richard Bartle exclusively for not for profit use \n;18 May 2020 \n;";
+const items = {
+  libram: {room:'study',name:'Libram',value:10},
+  key: {room:'zroom',name:'Key',value:10},
+  buckle: {room:'insett',name:'Buckle',value:15}
+};
+const directions={n:'North',s:'South',e:'East',w:'West',ne:'Northeast',nw:'Northwest',se:'Southeast',sw:'Southwest',u:'Up',d:'Down',in:'In',out:'Out'};
+const saveKey='essex-mud1-solo-1';
+const byId=id=>document.getElementById(id);
+let state={room:'start',open:false,cleared:false,carried:[],banked:[]};
+let message='';
+try {
+  const saved=JSON.parse(localStorage.getItem(saveKey));
+  if(saved && rooms[saved.room] && Array.isArray(saved.carried) && Array.isArray(saved.banked)) state=saved;
+} catch(e){byId('warning').textContent='Saved progress could not be read.'}
+function change(text){
+  message=text;
+  try{localStorage.setItem(saveKey,JSON.stringify(state))}
+  catch(e){byId('warning').textContent='Progress could not be saved. Keep this tab open.'}
+  byId('clue').textContent='';
+  draw();
+}
+function button(parent,label,act,primary){
+  const b=document.createElement('button');
+  b.textContent=label;b.onclick=act;if(primary)b.className='primary';
+  byId(parent).appendChild(b);
+}
+function draw(){
+  const id=state.room, room=rooms[id];
+  const points=state.banked.reduce((total,k)=>total+items[k].value,0);
+  byId('score').textContent=points+' / 35 points';
+  byId('title').textContent=room.title;
+  byId('desc').textContent=room.desc;
+  byId('message').textContent=message;
+  byId('objects').textContent='';byId('exits').textContent='';
+  if(id==='study'&&!state.open)button('objects','Slide bookcase',()=>{
+    state.open=true;change('The oak case slides aside. A flight of stone steps descends into darkness.')
+  },true);
+  if(id==='sett'&&!state.cleared)button('objects','Examine the burrow',()=>{
+    state.cleared=true;change('You find a gap beneath the roots, just wide enough to crawl through.')
+  },true);
+  Object.keys(items).forEach(k=>{
+    const item=items[k];
+    if(id===item.room&&!state.carried.includes(k)&&!state.banked.includes(k))
+      button('objects','Take '+item.name,()=>{state.carried.push(k);change(item.name+' added to your pack.')},true);
+    if(id==='swamp1'&&state.carried.includes(k))
+      button('objects','Drop '+item.name+' · '+item.value+' pts',()=>{
+        state.carried=state.carried.filter(v=>v!==k);state.banked.push(k);
+        change('The '+item.name.toLowerCase()+' sinks into the swamp. You earn '+item.value+' points.')
+      },true);
+  });
+  room.exits.forEach(exit=>{
+    if((exit.to==='ssteps'&&id==='study'&&!state.open)||(exit.to==='insett'&&!state.cleared))return;
+    button('exits',directions[exit.dir]+' · '+rooms[exit.to].title,()=>{
+      state.room=exit.to;change('');window.scrollTo(0,0)
+    });
+  });
+  byId('pack').textContent='Pack · '+(state.carried.map(k=>items[k].name).join(', ')||'Empty');
+  byId('journal').textContent=state.banked.length===3?'Expedition complete. All three treasures have returned to the Land.':'Treasures offered: '+(state.banked.map(k=>items[k].name).join(', ')||'None yet')+'.';
+  if(state.banked.length===3)byId('message').textContent='Expedition complete · 35 points. The swamp keeps its treasures, and the Land remembers your journey.';
+}
+byId('hint').onclick=()=>{
+  let missing=k=>!state.banked.includes(k)&&!state.carried.includes(k);
+  byId('clue').textContent=missing('libram')?'Follow the road west to the cottage. From its hall go east twice to the study.':
+    missing('key')?'Examine the oak bookcase in the study. Follow the steps to the room below.':
+    missing('buckle')?'Go south from the rapids into the swamp, west into the forest, then southwest to the glade. Look for the badger’s sett.':
+    state.carried.length?'From the east pasture go south to the rapids, then south again. Drop your treasures in the swamp.':'All three treasures are accounted for.';
+};
+byId('notice').textContent=notice;
+draw();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{
+  byId('offline').textContent='Solo adventure cached for offline play on this browser.';
+}).catch(()=>{});
+</script></html>
